@@ -60,6 +60,8 @@ ERA5_YEAR_START = 1950
 # null days against the same limit of 5 and so keeps a 31-day month with 27 days
 # reported. This script also requires 28 days present. The two agree on every
 # month the source has delivered whole; they can differ only at the ragged end.
+# The newest month kept must also have every day (see the guard in main), as
+# 00_v2_ERA5_Monthly.py now requires too.
 MAX_DAYS_MISSING = 5
 MIN_DAYS_PRESENT = 28
 
@@ -312,6 +314,24 @@ def main():
         & (F.col("n_days_observed") >= MIN_DAYS_PRESENT)
         & (F.col("n_days_observed") <= F.col("days_in_month") + MAX_DAYS_OVER_CALENDAR)
     )
+
+    # The newest month can still pass both guards with a few days missing (28 of
+    # 31 does). Its rainfall is then a partial sum that reads too dry, and A2
+    # would splice it in front of the forecast as an observed month. Keep it only
+    # once every pixel has every day; until then the record ends a month earlier.
+    # It then shows up in the dropped list below like any other short month.
+    month_t = F.col("year") * 12 + F.col("month")
+    newest = complete.agg(F.max(month_t)).collect()[0][0]
+    if newest is not None:
+        newest_short = complete.filter(
+            (month_t == newest)
+            & (
+                (F.col("n_days_observed") < F.col("days_in_month"))
+                | (F.col("n_days_missing") > 0)
+            )
+        ).count()
+        if newest_short:
+            complete = complete.filter(month_t != newest)
 
     dropped = (
         clipped.join(complete, on=["x", "y", "year", "month"], how="left_anti")
