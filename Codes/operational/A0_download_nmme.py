@@ -2,7 +2,7 @@
 A0 -- fetch the most recent NMME monthly forecast from the OU archive.
 
 Source: Kathy Pegion's NMME forecast archive at the University of Oklahoma,
-https://weather.ou.edu/~kpegion/nmme/forecasts_test/data/
+https://kathypegion.com/data/nmme/forecasts_test/data/
 
 The discovery and download logic follows Sarva's `nmme_download` notebook in
 /Users/stpulla@ua.edu/00_Template_Dbx/ -- list the directory index, match the
@@ -38,7 +38,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-BASE_URL = "https://weather.ou.edu/~kpegion/nmme/forecasts_test/data/"
+BASE_URL = "https://kathypegion.com/data/nmme/forecasts_test/data/"
 OUT_ROOT = Path("Codes/operational/data/nmme_raw")
 
 # Stage A computes SPI, which needs precipitation only. tref_2m would be required
