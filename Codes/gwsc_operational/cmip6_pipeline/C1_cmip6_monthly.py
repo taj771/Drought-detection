@@ -28,10 +28,13 @@
 #   - Models use different calendars. A no-leap model has no 29 February, so
 #     its February always has 28 days; that is its calendar, not a gap.
 #
-# Series: historical 1990-2014 joined to each scenario 2015-2070, so every
-# model has one unbroken ssp245 series and one ssp585 series. 1990 is a lead-in
-# year so the first 12-month totals of the 1991-2020 fit window are complete,
-# as in the ERA5 arm. The historical part is identical in both series.
+# Series: every model has one unbroken ssp245 series and one ssp585 series,
+# 1990-2070. Up to 2020 both are the same: historical 1990-2014, then ssp245
+# 2015-2020 (the team's CMIP6 products build their 2000-2020 baseline the same
+# way). After 2020 each follows its own scenario. Both scenarios therefore
+# share one SPI fit (1991-2020) and one baseline (2000-2020), and differ only
+# in the future. 1990 is a lead-in year so the first 12-month totals of the
+# fit window are complete, as in the ERA5 arm.
 #
 # Output: cmip6/cmip6_monthly.parquet in VOLUME_PATH.
 #   Columns: model, scenario, source, x, y, year, month, monthly_precip (mm),
@@ -53,6 +56,7 @@ print(f"=== COUNTRY = {COUNTRY_TAG} ===")
 # -- USER SETTINGS ------------------------------------------------------------
 YEAR_START  = 1990   # lead-in year before the 1991-2020 fit window
 HIST_END    = 2014   # last year of the historical runs
+BASE_END    = 2020   # last year shared by both scenarios (end of fit and baseline)
 YEAR_END    = 2070   # end of the last future window (2050-2070)
 SCENARIOS   = ["ssp245", "ssp585"]
 VOLUME_PATH = f"/Volumes/projects/gwsc_drought/drought_outputs/operational/{COUNTRY_TAG}"
@@ -245,11 +249,15 @@ for source, (y0, y1) in SOURCE_YEARS.items():
 print(f"Models: {len(models)} -- {', '.join(sorted(models))}")
 
 
-# -- Join historical to each scenario -----------------------------------------
+# -- Build each scenario's series ----------------------------------------------
+# Shared part to BASE_END: historical, then ssp245. Then the scenario's own
+# years. The source column records which table each month came from.
 keep = ["model", "source", "x", "y", "year", "month", "monthly_precip", "n_days", "days_expected"]
-hist = monthly_df.loc[monthly_df.source == "historical", keep]
+shared = monthly_df.loc[(monthly_df.source == "historical")
+                        | ((monthly_df.source == "ssp245") & (monthly_df.year <= BASE_END)), keep]
 out = pd.concat(
-    [pd.concat([hist, monthly_df.loc[monthly_df.source == s, keep]]).assign(scenario=s)
+    [pd.concat([shared, monthly_df.loc[(monthly_df.source == s) & (monthly_df.year > BASE_END), keep]])
+     .assign(scenario=s)
      for s in SCENARIOS],
     ignore_index=True,
 )

@@ -183,7 +183,8 @@ NMME splice.
   against an observed dataset (GMFD).
 - **SPI per model, fitted on the model itself.** Each model's gamma is fitted on
   its own 1991–2020 rainfall (historical to 2014, then ssp245 to 2020), frozen,
-  and applied to its whole series. No further correction toward ERA5 is made:
+  and applied to its whole series. ssp585 shares the same series up to 2020,
+  so both scenarios have one fit and one baseline and differ only after 2020. No further correction toward ERA5 is made:
   standardising each model against its own climate removes its mean bias, so
   the frozen ERA5 parameters are not used here.
 - **Change, not level.** Drought statistics are computed on each model's
@@ -193,9 +194,12 @@ NMME splice.
   only at this step.
 
 Steps: C1 monthly rainfall (written), C2 SPI per model, C3 drought detection
-at −0.5, C4 change and projection, C5 figures. How C4 combines the change
-(per pixel or per area, ratio or difference by metric, and the test for model
-agreement) is still to be agreed with the team.
+at −0.5, C4 change and projection, C5 figures. C4 follows the team's
+change-factor templates: per pixel and model, a ratio (future / baseline; 0/0 =
+1, x/0 = 2) for frequency, duration and time in drought, and a difference for
+peak SPI; ERA5 2000–2020 times the ratio gives the projection; area mean per
+model, then the median and 2.5% / 97.5% quantiles across the 17 models, with
+the number of models agreeing on the sign of the change.
 
 ---
 
