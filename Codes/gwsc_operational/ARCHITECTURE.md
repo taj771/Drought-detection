@@ -193,8 +193,8 @@ NMME splice.
   future-versus-baseline change, then summarised across the models. ERA5 enters
   only at this step.
 
-Steps: C1 monthly rainfall, C2 SPI per model and C3 drought detection at
-−0.5 (all run for Benin), C4 change and projection, C5 figures. C4 follows the team's
+Steps: C1 monthly rainfall, C2 SPI per model, C3 drought detection at −0.5
+and C4 change and projection (all run for Benin), C5 figures. C4 follows the team's
 change-factor templates: per pixel and model, a ratio (future / baseline; 0/0 =
 1, x/0 = 2) for frequency, duration and time in drought, and a difference for
 peak SPI; ERA5 2000–2020 times the ratio gives the projection; area mean per
