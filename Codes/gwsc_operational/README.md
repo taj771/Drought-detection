@@ -6,7 +6,7 @@ source of truth and the only one deployed to Databricks; edit there, then copy
 the folders here. The Databricks bundle file is not copied, so nothing here can
 be deployed.
 
-Mirrored from: `main` at 2ed5698 and the `cmip6` branch at a9a15fe (CMIP6
+Mirrored from: `main` at 2ed5698 and the `cmip6` branch at ca778a3 (CMIP6
 step C1 and the CMIP6 sections of ARCHITECTURE.md).
 
 | Folder | Contents |

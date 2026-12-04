@@ -38,11 +38,20 @@ method the data science team uses for its CMIP6 products. See
 |------|--------|--------|
 | C1 | `C1_cmip6_monthly.py`: daily to monthly rainfall per model and scenario | Dev run passed (Benin) |
 | C2 | `C2_cmip6_spi.py`: SPI-3 and SPI-12 per model, frozen 1991–2020 fit | Dev run passed (Benin) |
-| C3 | Drought detection | Not started |
+| C3 | `C3_cmip6_detection.py`: drought events at −0.5, same rule as ERA5 | Dev run passed (Benin) |
 | C4 | Change per model and projection | Not started; method agreed (step 5 above) |
 | C5 | Figures | Not started |
 
 Output folder: `operational/<country>/cmip6/` on the Volume.
+
+## Model check against ERA5 (Benin, 2000–2020)
+
+All 17 models follow ERA5's seasonal rainfall (correlation 0.95–1.00, August
+peak, bias −2% to +19%). Every model spends less time in drought than ERA5
+(SPI-12: 16–38% of months vs 39%), which is why the change, not the level, is
+used. All 17 are kept. KIOST-ESM matches ERA5's rainfall pattern least well
+(spatial correlation 0.43, year-to-year variation 2.9 times ERA5's), so C4
+also reports the result without it.
 
 ## Open questions
 
