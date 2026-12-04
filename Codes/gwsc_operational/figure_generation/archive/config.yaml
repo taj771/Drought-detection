@@ -1,0 +1,16 @@
+# Settings for the figure scripts in R/. Edit here, not in the scripts.
+
+# Country folder written by the ERA5 pipeline job (COUNTRY job parameter).
+country: Benin
+
+# Parent folder of the per-country pipeline outputs on Databricks.
+volume: /Volumes/projects/gwsc_drought/drought_outputs/operational
+
+# Production configurations written by 03_v2.
+configs:
+  - S3-T-050
+  - S12-T-050
+
+# Local output folder, relative to the repository root. Figures are written to
+# <out_dir>/<country>/<figure name>/.
+out_dir: Figures

@@ -1,0 +1,30 @@
+project:
+  roi: Benin
+  volume: /Volumes/projects/gwsc_drought/drought_outputs/operational
+  shapefile: Datasets/shapefiles/benin.shp
+  # Top folder for figures (default Figures); use another to keep runs apart
+  figures_dir:               # e.g. Figures_India_kz
+  # Zones (e.g. Koppen K-zones) are set on the pipeline job (ZONE_SHAPEFILE,
+  # ZONE_FIELD), not here: when that run wrote pixel_zones.parquet, every figure
+  # and table is split by zone (medians across each zone's pixels). Optional:
+  # the same shapefile, copied locally, to draw zone borders on the maps.
+  zone_shapefile:            # e.g. Datasets/shapefiles/India/MergedKoppenIndia_Fixed.shp
+drought_configs:
+  value:
+  - S3-T-050
+  - S12-T-050
+  threshold: -0.5
+# Periods the figures compare, matching the GWSC team templates. SPI is fitted
+# once on 1991-2020 (the WMO 30-year normal) and that one fit scores every month
+# from 1975 (OUTPUT_START of the pipeline job), so both periods are measured on
+# the same yardstick. Droughts are assigned to a period by the year they start.
+# "2010" must match BASELINE_START/BASELINE_END of the pipeline job. Periods must
+# not overlap. A later comparison period (NMME or CMIP6) is added as another
+# entry. Names are quoted so YAML reads them as text, not numbers.
+periods:
+- name: "1985"
+  start: 1975
+  end: 1995
+- name: "2010"
+  start: 2000
+  end: 2020
