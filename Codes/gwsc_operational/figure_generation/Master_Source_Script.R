@@ -93,6 +93,10 @@ shapefile_proj <- project(shapefile,"EPSG:4326")
 # keeps only the configurations in `configs`, so setting it to one configuration
 # per pass is all that is needed.
 all.configs <- configs
+# CMIP6 figures only when the CMIP6 pipeline (step C4) has run for this country
+cmip6.files <- if ('cmip6' %in% volume.files) sub('/$', '', DBI::dbGetQuery(sc, paste0("LIST '", volume.path, "/cmip6/'"))$name) else character(0)
+has.cmip6 <- all(c('cmip6_projection_summary.parquet', 'cmip6_change_pixel.parquet') %in% cmip6.files)
+if (!has.cmip6) message('No CMIP6 projection outputs in ', volume.path, '/cmip6/: CMIP6 figures skipped')
 # Top folder for the figures; set figures_dir in Drought.yaml to keep runs apart
 figures.root <- job_config$project$figures_dir
 if (is.null(figures.root) || figures.root == '') figures.root <- 'Figures'
@@ -104,5 +108,6 @@ for (cfg in all.configs) {
   source(here("R/DroughtArea_Template.R"))
   source(here("R/DroughtTimeline_Template.R"))
   source(here("R/NMME_Outlook_Template.R"))
+  if (has.cmip6) source(here("R/CMIP6_Projection_Template.R"))
 }
 configs <- all.configs

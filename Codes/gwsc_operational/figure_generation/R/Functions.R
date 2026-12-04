@@ -97,3 +97,96 @@ caption_theme <- function() {
         plot.caption = element_text(hjust = 0, size = 8, color = '#333333'),
         plot.caption.position = 'plot')
 }
+
+# CMIP6 projection figures -------------------------------------------------------
+# Adapted from the team's CMIP6 functions (projection_graph, difference_graph,
+# model_agreement_direction in the 54_Argentina Functions.R). Same layout: ERA5
+# baseline as a point, each future period and scenario as a crossbar (median,
+# 2.5% to 97.5% across the models), period and scenario written above it. Here
+# the data frame is passed in rather than read from the global environment, the
+# look is drought_theme(), and the panels come from a `facets` formula, so one
+# figure can hold all four drought statistics.
+
+# One colour per bar: ERA5 baseline, then each future period and scenario
+cmip_colors_discrete <- c('ERA5' = '#2c7fb8',
+                          '2035|SSP2-4.5' = '#fdb863', '2035|SSP5-8.5' = '#e66101',
+                          '2060|SSP2-4.5' = '#d6604d', '2060|SSP5-8.5' = '#b2182b')
+
+# dataframe: one row per bar, with columns period (factor), scenario ('ERA5' for
+# the baseline), group (a name of cmip_colors_discrete), the value columns, and
+# the facet columns. Value columns are given unquoted, as in the team version.
+projection_graph <- function(dataframe, y_val, y_min, y_max, y_lab, facets, y_lab_type = '') {
+  base <- dataframe %>% filter(scenario == 'ERA5')
+  fut <- dataframe %>% filter(scenario != 'ERA5')
+  ggplot() +
+    geom_point(data = base, aes(x = period, y = {{ y_val }}, color = group), size = 5) +
+    geom_crossbar(data = fut,
+                  aes(x = period, y = {{ y_val }}, ymin = {{ y_min }}, ymax = {{ y_max }},
+                      color = group, fill = group, group = group),
+                  width = 0.5, alpha = 0.5, position = position_dodge(0.8)) +
+    geom_text(data = base, aes(x = period, y = {{ y_val }}, label = 'ERA5', color = group),
+              vjust = -1.2, family = 'mono', size = 3) +
+    geom_text(data = fut, aes(x = period, y = {{ y_max }}, label = scenario, color = group, group = group),
+              position = position_dodge(0.8), vjust = -0.5, family = 'mono', size = 3) +
+    facet_grid(facets, scales = 'free_y') +
+    scale_color_manual(values = cmip_colors_discrete) +
+    scale_fill_manual(values = cmip_colors_discrete) +
+    scale_y_continuous(labels = ~ paste0(.x, y_lab_type), expand = expansion(mult = c(0.05, 0.2))) +
+    labs(x = 'Time Period', y = y_lab) +
+    drought_theme() +
+    theme(legend.position = 'none')
+}
+
+# Change from the baseline: crossbars only, with a line at no change (yint)
+difference_graph <- function(dataframe, y_val, y_min, y_max, y_lab, facets, yint = 0, y_lab_type = '') {
+  ggplot(dataframe) +
+    geom_hline(yintercept = yint, color = '#636363') +
+    geom_crossbar(aes(x = period, y = {{ y_val }}, ymin = {{ y_min }}, ymax = {{ y_max }},
+                      color = group, fill = group, group = group),
+                  width = 0.5, alpha = 0.5, position = position_dodge(0.8)) +
+    geom_text(aes(x = period, y = {{ y_max }}, label = scenario, color = group, group = group),
+              position = position_dodge(0.8), vjust = -0.5, family = 'mono', size = 3) +
+    facet_grid(facets, scales = 'free_y') +
+    scale_color_manual(values = cmip_colors_discrete) +
+    scale_fill_manual(values = cmip_colors_discrete) +
+    scale_y_continuous(labels = ~ paste0(.x, y_lab_type), expand = expansion(mult = c(0.05, 0.2))) +
+    labs(x = 'Time Period', y = y_lab) +
+    drought_theme() +
+    theme(legend.position = 'none')
+}
+
+# Per pixel, how many models show an increase (metric above thresh: 1 for a
+# ratio, 0 for a difference). The team's seven classes are counts out of 17
+# models; here they are the same shares of however many models are present, so
+# with 17 models the classes are identical to the team's.
+agreement_levels <- c('All Agree - Increase', 'Most Agree - Increase', 'Slightly more indicate increase',
+                      '50-50', 'Slightly more indicate decrease', 'Most Agree - Decrease', 'All Agree - Decrease')
+agreement_colors <- c('All Agree - Decrease' = '#BB0103', 'Most Agree - Decrease' = '#ff5e3f',
+                      'Slightly more indicate decrease' = '#ffa47d', '50-50' = '#FFFFFF',
+                      'Slightly more indicate increase' = '#E7F9FF', 'Most Agree - Increase' = '#8F88D2',
+                      'All Agree - Increase' = '#1207A3')
+
+model_agreement_direction <- function(dataframe, metric, thresh, title, facets) {
+  agree <- dataframe %>%
+    group_by(x, y, period, scenario) %>%
+    summarize(model_pos = sum({{ metric }} > thresh, na.rm = TRUE),
+              n_models = sum(!is.na({{ metric }})), .groups = 'drop') %>%
+    mutate(k = model_pos * 17 / n_models, # count on the team's 17-model scale
+           bins = case_when(k <= 1 ~ 'All Agree - Decrease',
+                            k <= 4 ~ 'Most Agree - Decrease',
+                            k <= 7 ~ 'Slightly more indicate decrease',
+                            k <= 9 ~ '50-50',
+                            k <= 12 ~ 'Slightly more indicate increase',
+                            k <= 15 ~ 'Most Agree - Increase',
+                            TRUE ~ 'All Agree - Increase'),
+           bins = factor(bins, levels = agreement_levels))
+  ggplot(agree) +
+    geom_raster(aes(x = x, y = y, fill = bins)) +
+    geom_spatvector(data = shapefile_proj, fill = 'transparent', color = 'gray20') +
+    zone_layer + # zone borders, when zones are set
+    facet_grid(facets) +
+    scale_fill_manual(values = agreement_colors, limits = rev(agreement_levels), drop = FALSE) +
+    labs(fill = 'Model\nAgreement', title = title, x = '', y = '') +
+    theme_classic() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+}

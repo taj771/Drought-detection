@@ -19,6 +19,7 @@ R/
   DroughtArea_Template.R      percent of the country (or zone) in drought each month
   DroughtTimeline_Template.R  median index value each month
   NMME_Outlook_Template.R     last 12 observed months and the 12-month NMME forecast
+  CMIP6_Projection_Template.R CMIP6 projection and change to 2035 and 2060, model agreement maps
   04. Sanity_Checks.R         algorithm checks (runs on a Databricks cluster)
 Datasets/shapefiles/          country outline used on the maps
 init/                         cluster init scripts for the R geo packages
@@ -40,6 +41,9 @@ The templates read the pipeline outputs for one country from
 - `spi_results.parquet`: monthly SPI-3 and SPI-12 per location (step 01)
 - `nmme/<YYYYMM>/figure_table.parquet`: country-mean SPI, observed and forecast,
   per model (step A6_figure_table); the newest issue is used
+- `cmip6/cmip6_projection_summary.parquet` and `cmip6/cmip6_change_pixel.parquet`:
+  CMIP6 projection per area and change per pixel and model (CMIP6 pipeline,
+  step C4). The CMIP6 figures run only when both files exist.
 
 Each file is read with `spark_read_parquet()` and then `collect()`ed into the
 R session.

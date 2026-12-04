@@ -40,7 +40,7 @@ method the data science team uses for its CMIP6 products. See
 | C2 | `C2_cmip6_spi.py`: SPI-3 and SPI-12 per model, frozen 1991–2020 fit | Dev run passed (Benin) |
 | C3 | `C3_cmip6_detection.py`: drought events at −0.5, same rule as ERA5 | Dev run passed (Benin) |
 | C4 | `C4_cmip6_projection.py`: change per model and projection (step 5 above) | Dev run passed (Benin) |
-| C5 | Figures | Not started |
+| C5 | `Codes/figure_generation/R/CMIP6_Projection_Template.R`: projection, change and model agreement figures, tables | Tested locally on the Benin C4 outputs |
 
 Output folder: `operational/<country>/cmip6/` on the Volume. C4 writes
 `cmip6_change_pixel.parquet` (change and projection per pixel, model and
