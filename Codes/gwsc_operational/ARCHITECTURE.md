@@ -177,10 +177,13 @@ NMME splice.
 
 - **Data.** The team's CMIP6 tables
   (`cmip6_daily_data_silver_<historical|ssp245|ssp585>_approximate_staging_res5`),
-  17 models, 0.25°, the same cell centres as the ERA5 pixels.
+  17 models, 0.25°, the same cell centres as the ERA5 pixels. These are NASA's
+  NEX-GDDP-CMIP6 (Thrasher et al. 2022), the source the team's CMIP6 products
+  use: one run per model, already bias-corrected and downscaled to 0.25°
+  against an observed dataset (GMFD).
 - **SPI per model, fitted on the model itself.** Each model's gamma is fitted on
   its own 1991–2020 rainfall (historical to 2014, then ssp245 to 2020), frozen,
-  and applied to its whole series. Model rainfall is not corrected toward ERA5:
+  and applied to its whole series. No further correction toward ERA5 is made:
   standardising each model against its own climate removes its mean bias, so
   the frozen ERA5 parameters are not used here.
 - **Change, not level.** Drought statistics are computed on each model's

@@ -9,10 +9,13 @@ method the data science team uses for its CMIP6 products. See
 1. Read the team's CMIP6 daily rainfall tables
    (`cmip6-daily-data.silver_staging.cmip6_daily_data_silver_<t>_approximate_staging_res5`,
    t = historical, ssp245, ssp585) for the 17 models, at the ERA5 arm's
-   country pixels.
+   country pixels. The tables hold NASA's NEX-GDDP-CMIP6 (Thrasher et al.
+   2022), the source of the team's CMIP6 products (see the 54_Argentina and
+   61_Mexico project READMEs): one run per model, already bias-corrected and
+   downscaled to 0.25° against an observed dataset (GMFD).
 2. Fit SPI for each model on its own 1991–2020 rainfall (historical to 2014,
    ssp245 2015–2020), freeze the fit, and apply it to the model's full series.
-   No correction toward ERA5: each model is standardised against its own
+   No further correction toward ERA5: each model is standardised against its own
    climate.
 3. Detect droughts at −0.5 with the same rule as the ERA5 arm.
 4. Compare each model's future windows (2025–2045, 2050–2070) with its
@@ -33,7 +36,7 @@ Output folder: `operational/<country>/cmip6/` on the Volume.
 
 ## Open questions
 
-- Confirm the source of the team tables (NEX-GDDP or other), which run of each
-  model, and how they were regridded.
+- How the team's join job matched NEX-GDDP cells to the grid (the cell centres
+  already agree, so this is a detail).
 - C4: whether to take the change per pixel or per area, ratio or difference
   for each metric, and how to report model agreement.
