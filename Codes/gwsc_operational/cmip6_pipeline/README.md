@@ -36,8 +36,8 @@ method the data science team uses for its CMIP6 products. See
 
 | Step | Script | Status |
 |------|--------|--------|
-| C1 | `C1_cmip6_monthly.py`: daily to monthly rainfall per model and scenario | Written, not yet run on the job |
-| C2 | SPI-3 and SPI-12 per model | Not started |
+| C1 | `C1_cmip6_monthly.py`: daily to monthly rainfall per model and scenario | Dev run passed (Benin) |
+| C2 | `C2_cmip6_spi.py`: SPI-3 and SPI-12 per model, frozen 1991–2020 fit | Dev run passed (Benin) |
 | C3 | Drought detection | Not started |
 | C4 | Change per model and projection | Not started; method agreed (step 5 above) |
 | C5 | Figures | Not started |
