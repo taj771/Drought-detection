@@ -16,7 +16,7 @@ data source, in separate folders under `Codes/`.
 |--------|-----|-------------|---------|--------|
 | `Codes/era5_pipeline/` | ERA5 | ERA5 reanalysis, 1950–present | Past | Running |
 | `Codes/nmme_pipeline/` | NMME | NMME seasonal forecast + ERA5 history | Next ~12 months | Running |
-| `Codes/cmip6_pipeline/` | CMIP6 | CMIP6 climate projections | Decades | In progress |
+| `Codes/cmip6_pipeline/` | CMIP6 | CMIP6 climate projections | Decades | Running |
 
 The arms are deliberately independent. Each one reads its own data and writes
 its own outputs; none imports from another. Where they share a method — the
@@ -171,7 +171,8 @@ affected. This is how SPI behaves in arid seasons, not a code error.
 
 ## 5. Arm 3 — CMIP6 (climate projection)
 
-In progress (branch `cmip6`). The arm follows the change-factor (delta) method
+Runs as part of the same Databricks job as the ERA5 arm (tasks
+`C1_cmip6_monthly` to `C4_cmip6_projection`). The arm follows the change-factor (delta) method
 the data science team uses for its CMIP6 products, so it does not reuse the
 NMME splice.
 
@@ -194,7 +195,7 @@ NMME splice.
   only at this step.
 
 Steps: C1 monthly rainfall, C2 SPI per model, C3 drought detection at −0.5
-and C4 change and projection (all run for Benin), C5 figures (the R template
+and C4 change and projection (run for Benin and Eritrea), C5 figures (the R template
 `CMIP6_Projection_Template.R` in `Codes/figure_generation`). C4 follows the team's
 change-factor templates: per pixel and model, a ratio (future / baseline; 0/0 =
 1, x/0 = 2) for frequency, duration and time in drought, and a difference for
@@ -213,6 +214,8 @@ the number of models agreeing on the sign of the change.
 - The NMME arm runs in the same job, after step 00 (observed months) and
   step 05 (frozen parameters). `A0` needs internet access to the University of
   Oklahoma archive.
+- The CMIP6 arm runs in the same job: C1 after step 00 (the country pixels),
+  and C4 after steps 01 and 03 (the ERA5 2000-2020 baseline).
 - Outputs are written to a shared Volume under
   `/Volumes/projects/gwsc_drought/`.
 

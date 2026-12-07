@@ -28,7 +28,8 @@ archive/                      earlier version of these scripts, not used
 
 Outputs are written to one folder per index, `Figures/SPI-3/` and
 `Figures/SPI-12/`. Inside each are `<Template>/PDF/`, `<Template>/PNG/` (300 dpi
-copies of the same figures) and `<Template>/Tables/`. The master script runs
+copies of the same figures) and `<Template>/Tables/`; the CMIP6 figures go to
+`CMIP6/`. The master script runs
 every template once per configuration in `Drought.yaml`. Figures are not
 committed.
 

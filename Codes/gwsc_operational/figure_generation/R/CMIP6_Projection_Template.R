@@ -34,9 +34,9 @@
 
 # File Structure -----------------------------
 #Create folders for figure outputs
-dir.create(file.path(fig.dir, "CMIP6Projection/PDF"),recursive = TRUE)
-dir.create(file.path(fig.dir, "CMIP6Projection/PNG"),recursive = TRUE)
-dir.create(file.path(fig.dir, "CMIP6Projection/Tables"),recursive = TRUE)
+dir.create(file.path(fig.dir, "CMIP6/PDF"),recursive = TRUE)
+dir.create(file.path(fig.dir, "CMIP6/PNG"),recursive = TRUE)
+dir.create(file.path(fig.dir, "CMIP6/Tables"),recursive = TRUE)
 
 
 # Data Acquisition ---------------------------------------
@@ -123,11 +123,11 @@ cmip_table <- cmip_summary %>%
             projected_2.5pct = round(proj_q025, 2), projected_97.5pct = round(proj_q975, 2),
             models_up = n_up, models_down = n_down) %>%
   arrange(config, across(all_of(category_names)), stat, model_set, period, scenario)
-write.csv(cmip_table, file.path(fig.dir, 'CMIP6Projection/Tables/CMIP6Projection.csv'), row.names = FALSE)
+write.csv(cmip_table, file.path(fig.dir, 'CMIP6/Tables/CMIP6Projection.csv'), row.names = FALSE)
 write.csv(cmip_change %>% select(config, all_of(category_names), stat, period, scenario, n_models,
                                  median_change = value, change_2.5pct = lwr, change_97.5pct = upr, change_type) %>%
             mutate(across(c(median_change, change_2.5pct, change_97.5pct), ~ round(.x, 2))),
-          file.path(fig.dir, 'CMIP6Projection/Tables/CMIP6Change.csv'), row.names = FALSE)
+          file.path(fig.dir, 'CMIP6/Tables/CMIP6Change.csv'), row.names = FALSE)
 
 # Panels: one row per statistic; one column per zone when zones are set
 cmip.facets <- if (by.zone) as.formula(paste('stat_label ~', category_name)) else stat_label ~ .
@@ -155,7 +155,7 @@ for (cat.value in unique(cmip_proj[[category_name]])) {
 cmip.key <- paste0('Bars: median of the ', max(cmip_proj$n_models), ' models, with the 2.5% to 97.5% range across them. ',
                    "Each model's change from its own 2000–2020 is applied to ERA5 2000–2020; values are area means. ",
                    'SPI measures rainfall only: fewer rainfall droughts do not mean less water stress as temperatures rise.')
-write_interpretation(c(cmip.lines, cmip.key), 'CMIP6Projection')
+write_interpretation(c(cmip.lines, cmip.key), 'CMIP6')
 cmip.caption <- figure_caption(c(cmip.lines, cmip.key), cmip.width)
 
 
@@ -166,15 +166,15 @@ cmip.title <- if (by.zone) as.character(unique(cmip_proj_bars$config)) else NULL
 Projection <- projection_graph(cmip_proj_bars, value, lwr, upr, '', cmip.facets) +
   labs(title = cmip.title, caption = cmip.caption$text) +
   caption_theme()
-ggsave(file.path(fig.dir, 'CMIP6Projection/PDF/CMIP6Projection.pdf'), Projection, height = 10 + cmip.caption$height, width = cmip.width, units = 'in', bg = "transparent")
-ggsave(file.path(fig.dir, 'CMIP6Projection/PNG/CMIP6Projection.png'), Projection, height = 10 + cmip.caption$height, width = cmip.width, units = 'in', dpi = 300, bg = "transparent")
+ggsave(file.path(fig.dir, 'CMIP6/PDF/CMIP6Projection.pdf'), Projection, height = 10 + cmip.caption$height, width = cmip.width, units = 'in', bg = "transparent")
+ggsave(file.path(fig.dir, 'CMIP6/PNG/CMIP6Projection.png'), Projection, height = 10 + cmip.caption$height, width = cmip.width, units = 'in', dpi = 300, bg = "transparent")
 
 Change <- difference_graph(cmip_change, value, lwr, upr, 'Change from 2000–2020', cmip.facets) +
   labs(title = cmip.title, caption = figure_caption(cmip.key, cmip.width)$text) +
   caption_theme()
 change.height <- 10 + figure_caption(cmip.key, cmip.width)$height
-ggsave(file.path(fig.dir, 'CMIP6Projection/PDF/CMIP6Change.pdf'), Change, height = change.height, width = cmip.width, units = 'in', bg = "transparent")
-ggsave(file.path(fig.dir, 'CMIP6Projection/PNG/CMIP6Change.png'), Change, height = change.height, width = cmip.width, units = 'in', dpi = 300, bg = "transparent")
+ggsave(file.path(fig.dir, 'CMIP6/PDF/CMIP6Change.pdf'), Change, height = change.height, width = cmip.width, units = 'in', bg = "transparent")
+ggsave(file.path(fig.dir, 'CMIP6/PNG/CMIP6Change.png'), Change, height = change.height, width = cmip.width, units = 'in', dpi = 300, bg = "transparent")
 
 # Model agreement maps, one per statistic: rows = future period, columns = scenario.
 # All 17 models; a ratio above 1 or a difference above 0 counts as an increase.
@@ -185,6 +185,6 @@ for (s in stat_levels) {
   Agreement <- model_agreement_direction(d, change, thresh,
                                          paste0(config_labels[[configs]], ': ', stat_labels[[s]]),
                                          period ~ scenario)
-  ggsave(file.path(fig.dir, paste0('CMIP6Projection/PDF/CMIP6Agreement_', s, '.pdf')), Agreement, height = 7, width = 7, units = 'in', bg = "transparent")
-  ggsave(file.path(fig.dir, paste0('CMIP6Projection/PNG/CMIP6Agreement_', s, '.png')), Agreement, height = 7, width = 7, units = 'in', dpi = 300, bg = "transparent")
+  ggsave(file.path(fig.dir, paste0('CMIP6/PDF/CMIP6Agreement_', s, '.pdf')), Agreement, height = 7, width = 7, units = 'in', bg = "transparent")
+  ggsave(file.path(fig.dir, paste0('CMIP6/PNG/CMIP6Agreement_', s, '.png')), Agreement, height = 7, width = 7, units = 'in', dpi = 300, bg = "transparent")
 }
