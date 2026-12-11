@@ -1,0 +1,16 @@
+# Step 2: drought indices from public ERA5
+# Environment: py -3.13 -m venv ~/us_mock_data/venv, then
+#   ~/us_mock_data/venv/Scripts/python.exe -m pip install -r requirements.txt
+# Run every step 2 script with that python. Tested 2026-12-07: climate-indices 3.0.0,
+# numpy 2.5.5, scipy 1.18.1, xarray 2026.12.0, zarr 3.4.2, gcsfs 2026.10.1
+pyyaml
+numpy
+pandas
+pyarrow
+xarray
+netCDF4
+zarr
+gcsfs
+cdsapi
+climate-indices==3.0.0
+scipy

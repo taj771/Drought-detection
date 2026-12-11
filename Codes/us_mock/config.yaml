@@ -1,0 +1,46 @@
+# US mock horse race: shared settings for every step (R and Python read this file)
+# Plan: outputs/us_mock_plan/00_MASTER_PLAN.md
+
+# Data lives outside the repo and outside Box. "~" is the user's home folder.
+# raw/ holds downloads, derived/ holds files built by the steps.
+data_root: ~/us_mock_data
+
+# Contiguous US bounding box: lon_min, lat_min, lon_max, lat_max (degrees)
+bbox: [-125.0, 24.0, -66.5, 49.75]
+
+# ERA5 grid
+grid_res: 0.25
+
+# Tiles for step 2: each script runs one tile at a time (laptop now, GitHub Actions later)
+tile_size: 5.0
+
+# Years
+read_start: 1959          # one year of lead-in for the 12-month index
+output_start: 1960
+output_end: 2025          # last complete year
+calibration: [1991, 2020] # fixed fit period, applied to every year
+
+# Drought indices
+indices: [spi, spei_t, spei_p]
+scales: [3, 6, 12]
+thresholds: [-0.5, -1.0, -1.5]
+core_threshold: -1.0
+
+# Seasons used in step 4
+seasons:
+  growing: [4, 5, 6, 7, 8, 9]   # April-September, for crop yields
+  calendar: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+# Outcome windows used in step 5
+windows:
+  yields: [1981, 2023]
+  gdp: [2001, 2023]
+  usdm: [2000, 2023]
+
+# Step 1: NASS county yields
+nass:
+  crops: [corn, soybeans]
+  min_years: 30   # a county needs this many yield years in the window to enter the panel
+
+# States left out of the regression panel
+drop_states: ["09"]   # Connecticut: no clean county-to-planning-region crosswalk
