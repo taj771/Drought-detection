@@ -1,0 +1,260 @@
+---
+title: "Same Drought, Different Damage: How Index Construction Shapes Estimated Crop Losses"
+subtitle: "Draft, preliminary results"
+date: today
+date-format: "D MMMM YYYY"
+abstract: |
+  Economists measure drought with standardized indices, but how the index is built (its family, the number of months it accumulates, and how monthly values become one seasonal number) is usually chosen by convention and rarely tested. We ask how much estimated crop losses from drought depend on these choices, and whether the index adds information beyond the heat and rainfall it is built from. Because dry seasons are also hot, an index used without weather controls credits heat damage to drought; with controls, it can only matter through what it adds to its inputs: rainfall measured against local normals, memory of earlier months, and atmospheric demand. Using county corn and soybean yields across the contiguous United States for 1981–2023, we compare 36 index specifications (three families, three windows, four seasonal forms), each alone and alongside degree days and rainfall. On years they were not fitted to, no specification predicts better than weather controls alone, and simulations show this tie reflects too little data rather than true equivalence. Yet the specifications are not interchangeable. In severe drought years, estimated national losses differ by 2–6 percentage points across specifications that cannot be told apart, and index choice accounts for about a fifth of total estimation uncertainty, a part that standard errors do not report. Among index choices, the seasonal form drives this spread and the window matters less; the SPI-versus-SPEI choice that dominates the literature matters least, and the choice of fixed effects matters as much as all index choices combined. Under CMIP6 warming the families move apart: without weather controls, the family decides whether drought losses rise or fall, while with controls, differences across climate models dominate. Drought index choice is a source of model uncertainty that should be reported, not assumed away.
+number-sections: true
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 1in
+      y: 1in
+    fontsize: 11pt
+    output-file: paper.pdf
+  docx:
+    output-file: paper.docx
+bibliography: references.bib
+---
+
+<!-- Source of the paper draft. Render both outputs from this folder with:
+     quarto render paper.qmd
+     Revision notes live in revision_notes.md, not in this file. -->
+
+# Introduction
+
+Drought is among the costliest weather shocks to agriculture, and economists increasingly measure it with standardized indices such as the Standardized Precipitation Index (SPI) and the Standardized Precipitation-Evapotranspiration Index (SPEI). Building an index takes three choices: the family (rainfall only, or rainfall minus evapotranspiration, which can itself be computed with different formulas), the number of months over which conditions are accumulated, and how the monthly series is turned into one number per season (a mean, a minimum, a share of months in drought, or a version that sets wet months to zero). These choices are usually made by convention. @felbermayr2022 use a zero-censored SPEI-3 and vary fixed effects, lags and spatial radius in robustness checks, but never the index family or window, and no selection criterion is reported. The WMO handbook on drought indices does not cover economic outcomes and declines to recommend a best index. It notes that choices currently proceed by "a system of trial and error" and calls for "a research approach to determine which indicators work best" [@wmo2016].
+
+There is a second problem. Drought indices are built from precipitation and temperature, and the crop-yield literature already explains yields with those same inputs, most influentially through growing-season degree days and rainfall [@schlenker2009]. Dry seasons also tend to be hot. An index used without weather controls therefore credits heat damage to drought. An index used with weather controls can only matter through what it adds to its own inputs: it measures rainfall against what is normal for the place, it carries memory of earlier months through accumulation, and, in the SPEI families, it accounts for atmospheric demand through evapotranspiration. Whether these additions help explain yields, and whether the answer depends on how the index is built, has not been tested.
+
+This paper asks two questions. First, how much do estimated crop losses from drought depend on how the drought index is constructed? Second, does the index add information beyond the heat and rainfall it is built from, and do estimated losses still depend on its construction once heat and rainfall are controlled for? We answer both for the historical record. We then ask whether the answers change under projected warming, when families that treat temperature differently are expected to move apart.
+
+We study county corn and soybean yields across the contiguous United States from 1981 to 2023. We estimate 36 index specifications: every combination of three families (SPI, SPEI with Thornthwaite evapotranspiration, SPEI with Penman-Monteith evapotranspiration), three accumulation windows (3, 6 and 12 months) and four seasonal forms. Each is estimated alone and alongside degree days and precipitation, under two fixed-effect designs. The first uses county and year effects. The second replaces year effects with state-specific quadratic trends, because year effects absorb shocks common to all counties and so remove most of the signal from nationwide droughts such as 1988 and 2012. We then do four things. We test each specification on years it was not fitted to, and correct for running many comparisons (the formal tests are described in Section 2). We estimate national losses in severe drought years, each time leaving that year out of the fit. We use a simulation to ask how many years of data would be needed to identify the best specification. And we project losses under CMIP6 warming with eight climate models and two scenarios.
+
+Our preliminary results give one message: specifications that cannot be told apart statistically are not interchangeable economically. Out of sample, no index specification beats weather controls alone. The simulation shows that this tie reflects too little data rather than true equivalence, since 43 years cannot separate the candidates. Yet in severe drought years, estimated national losses differ by 2–6 percentage points across the tied specifications, and adding an index shifts losses by up to 3–6 points relative to weather alone. Index choice accounts for about a fifth of total estimation uncertainty, a part that standard errors do not report. Among index choices, the seasonal form drives this spread and the window matters less. The SPI-versus-SPEI choice that dominates the literature matters least. The choice of fixed-effect design matters as much as all index choices combined. Projections show that this ordering changes under warming. The families move in opposite directions, so in models without weather controls the family decides whether drought losses rise or fall. With heat and rainfall controls, differences across climate models dominate the projection.
+
+We contribute to three literatures. The first evaluates drought indices. Existing benchmarks correlate indices with yields without economic controls, including across indices and accumulation windows for US counties [@vicenteserrano2012; @penagallardo2018; @penagallardo2019], compare a handful of indices for one crop and country [@fontes2020], rank indices for weather index insurance by how much farm income risk they remove for one crop and region [@bucheli2021], or evaluate around ten configurations against reported impacts rather than economic output [@shyrokaya2025]. We evaluate a full construction grid against agricultural output with formal out-of-sample comparison, including the evapotranspiration formula and the seasonal form, which earlier comparisons hold fixed, and we show why a panel of this length cannot identify a winner. The second is climate econometrics, where out-of-sample testing and formal variable selection are "rarely applied" [@schotz2026]. We treat index construction as a source of model uncertainty and measure its share. The third is climate impact projection. @sheffield2012 show that PDSI and SPI give different historical drought trends. We show that index families built from the same weather can give opposite projected crop losses under warming.
+
+# Data and methods
+
+## Data
+
+**Crop yields.** We use county yields of corn and soybeans for 1981–2023 from the USDA National Agricultural Statistics Service [@nass2024], all production practices combined. The sample covers the contiguous United States except Connecticut, whose counties were replaced by planning regions and have no clean match to earlier records. We drop implausible values (corn below 5 or above 300 bushels per acre, soybeans below 3 or above 100) and keep counties with at least 30 years of usable data. The outcome is the log of yield. Each county is weighted by its mean harvested area, so the estimates describe where the crop is actually grown. The corn sample has 70,197 county-years in 1,770 counties; the soybean sample has 57,550 county-years in 1,433 counties.
+
+**Drought indices.** All indices are computed from CRU TS 4.10 monthly climate data on a 0.5-degree grid [@harris2020]. The SPI [@mckee1993] uses precipitation alone. The two SPEI families [@vicenteserrano2010] use precipitation minus potential evapotranspiration, which measures how much water the atmosphere demands. SPEI-T computes that demand from temperature alone with the Thornthwaite formula [@thornthwaite1948], and SPEI-P uses the CRU Penman-Monteith estimate [@allen1998], which also accounts for humidity, wind and radiation. Each index is computed at 3, 6 and 12 months. The statistical fit that turns accumulated water into a standardized score uses one fixed reference period, 1991–2020, and is applied unchanged to every year, so an index value always means the same thing relative to the same climate.
+
+**From monthly index to one number per season.** Yields respond to the growing season, April to September, so each monthly index is turned into one seasonal value in four ways: the mean over the six months, the minimum, the share of months below −1.0, and the mean shortfall below zero (wet months count as zero). The first two measure the typical and the worst month; the last two count only dry months, one by how often and one by how much. Each form is computed on every grid cell and then averaged over the county by area. Three families, three windows and four forms give the 36 specifications.
+
+**Weather controls.** We follow @schlenker2009. Heat is measured by growing-season degree days from NOAA nClimGrid-Daily county temperatures [@durre2022], using a sine curve [@baskerville1969] between the daily minimum and maximum: moderate degree days between 10 and 29°C, which help the crop, and extreme degree days above 29°C, which harm it. Rainfall is growing-season total precipitation from the same CRU data as the indices, entered with its square.
+
+## Estimation
+
+For county $i$ in state $s$ and year $t$, each specification $m$ is a linear model of log yield:
+
+$$
+\log y_{it} = \beta_m D^{m}_{it} + \gamma' W_{it} + \alpha_i + \delta_t + \varepsilon_{it},
+$$
+
+where $D^{m}_{it}$ is the seasonal value of drought index specification $m$ and $W_{it}$ holds the weather controls: moderate and extreme degree days, rainfall and rainfall squared. We estimate every specification twice, with $W$ (index plus weather) and without it (index alone), and add the model with weather controls only as the benchmark an index has to beat.
+
+The fixed effects come in two designs. In the first, $\alpha_i$ is a county effect and $\delta_t$ a year effect. The county effect absorbs everything that does not change over time, such as soil and typical management; the year effect absorbs anything common to all counties in a year, including prices and technology. Because a nationwide drought is itself common to all counties, the year effect also absorbs most of it, and this design learns about drought only from which counties were drier than others in the same year. In the second design, $\delta_t$ is replaced by a quadratic time trend for each state. This keeps nationwide drought years in the estimation while still allowing yields to grow at different rates in different states. Neither design is clearly right, so we report both.
+
+## Comparing specifications
+
+We judge specifications by how well they predict yields in years they have not seen. Each of the 43 years is held out in turn, the model is fitted on the other 42, and the prediction error for every county in the held-out year is recorded. A specification's score is its mean squared error over all held-out years, compared with that of the benchmark. Under the county-and-year design the year effect of a held-out year is unknown, so its predictions are scored only on how well they rank counties within that year.
+
+Three tools turn these scores into decisions. First, for each index added to the weather benchmark, we test whether its yearly prediction errors are smaller than the benchmark's on average (the Diebold-Mariano test [@diebold1995], with the 43 yearly differences as observations). Second, because we run 36 such tests, we adjust the p-values for multiple comparisons with the Holm method [@holm1979]. Third, the Model Confidence Set of @hansen2011 returns the set of specifications that cannot be distinguished from the best at the 10% level, rather than forcing a single winner. It resamples years, so the correlation between specifications is kept.
+
+## Drought damage
+
+Prediction scores weigh all years equally, but the economic question is about bad years. For the three major droughts of the period (1988, 2002 and 2012), we compute the national yield loss each specification implies. For specification $m$ and drought year $t^*$,
+
+$$
+\text{Damage}_m = \sum_i s_i \left[ \exp\!\left( \hat\beta_m' \left( x^{m}_{i t^*} - \bar x^{m}_{i} \right) \right) - 1 \right],
+$$
+
+where $x^{m}$ collects every regressor of the specification (the index and, where included, the weather controls), $\bar x^{m}_{i}$ is the county's 1991–2020 average, and $s_i$ is the county's share of national production. The drought year itself is left out of the fit, so the estimate is a genuine prediction. We compare the result with the observed national shortfall from trend. Uncertainty comes from resampling whole states, which keeps the spatial correlation of drought; the same states are drawn for every specification, so differences between specifications have valid intervals too. We then split the spread of damage across the 36 specifications into the parts due to family, window and seasonal form, and compare it with the sampling uncertainty of a single specification.
+
+## How much data would a winner need?
+
+A tie between specifications can mean they are truly equivalent or that the data are too short to tell them apart. We separate the two with a simulation. Each of the 37 models (the 36 index specifications with weather controls, plus the weather benchmark) is made the true model in turn: artificial yields are built from its fitted values plus its own residuals, with the sign of each year's residuals flipped at random so that the noise keeps its spatial pattern within a year. We then rerun the full comparison on the artificial data and record whether it picks the true model. Repeating this 100 times for each truth gives the rate at which the comparison recovers the truth. To see what longer records would buy, we shrink the noise by the square root of a factor $k$, which mimics a panel $k$ times as long, and repeat the exercise up to $k = 16$, about 700 years.
+
+## Projected losses under warming
+
+We project losses with eight CMIP6 climate models [@eyring2016], one per modelling centre, spanning the range of warming they produce for a doubling of CO~2~ (1.9 to 5.3°C). We use two scenarios, SSP2-4.5 (moderate emissions) and SSP5-8.5 (high emissions) [@oneill2016], and two periods, 2041–2060 and 2081–2100. Climate models are biased in levels, so we use only their changes. For each model, month and grid cell, we compute the change from the model's own 1991–2020 climate: additive for temperature and multiplicative for precipitation and potential evapotranspiration, the latter computed from the model's fields with the Penman-Monteith formula. These changes are applied to the observed 1980–2023 weather (1980 provides the lead-in months for the 12-month index), which keeps the observed year-to-year variability and replaces only its average climate.
+
+From the changed weather we recompute everything a specification uses. The indices are recomputed with the same fixed 1991–2020 fit as in the historical analysis, so a future index value of −1 means the same water shortfall as a historical −1. Degree days come from the observed daily temperatures shifted by the monthly changes in daily maximum and minimum temperature. For each specification $m$, the projected change in national yield is
+
+$$
+\Delta_m = \sum_i s_i \, \frac{1}{T} \sum_t \exp\!\left( \hat\beta_m' \left( x^{m,\text{future}}_{it} - x^{m}_{it} \right) \right) - 1,
+$$
+
+the production-weighted average over counties and the $T$ observed years of the yield ratio between each year's changed and observed weather. The fixed effects cancel, so only the estimated coefficients and the change in each regressor matter. We then split the spread of projections between index specifications and climate models, separately for models with and without weather controls.
+
+Two choices deserve comment. First, warming pushes extreme degree days far beyond anything observed: averaged over corn counties, growing-season extreme degree days rise from 39 in the observed record to between 66 and 509, depending on scenario, period and climate model, so the projections extrapolate the estimated heat response well outside the data. We report how often future county-years exceed the county's own observed maximum and the highest value in the whole sample. Second, keeping the historical fit means a warmer, drier future shows up as more frequent drought. The alternative, refitting each index to the future climate, would measure drought relative to the new normal and remove the shift; we report it as a robustness check.
+
+# Results
+
+## No index specification beats weather alone
+
+Weather controls alone predict a fair share of yield variation in held-out years (@fig-skill). With county and year effects, degree days and rainfall reduce the prediction error left by the fixed effects by 17% for corn and 22% for soybeans; with state trends, which leave nationwide shocks in the data, by 30% and 31%. Adding a drought index to these controls barely helps (@fig-gain). The best specification lowers the error by a further 2.1% for corn and 1.3% for soybeans, and the typical specification by about nothing. For corn, 6 of the 36 specifications beat the weather benchmark at the 5% level under year effects (one under state trends), but none survives the correction for running 36 tests. For soybeans, none does even before the correction. The Model Confidence Set keeps every index specification together with the weather benchmark under both designs: the data cannot rank them.
+
+![Prediction skill in held-out years by type of model. Each tick is one of the 36 index specifications; the diamond is the model with degree days and rainfall only. Skill is the percent reduction in held-out mean squared error relative to a model with fixed effects only. An index alone recovers a small part of what the weather controls explain, and adding an index to the weather controls leaves skill almost unchanged.](figures/fig_skill.png){#fig-skill width=100%}
+
+Used without weather controls, every index predicts far worse than degree days and rainfall (@fig-skill). This is the omitted-variable problem described in the introduction: within counties, the index tracks rainfall closely and heat inversely, so alone it absorbs heat damage it does not measure. Growing-season rainfall and degree days together explain 62 to 82% of the index's variation within counties. Once heat and rainfall are in the model, the index competes only through what it adds to them, and that addition is small relative to the noise in county yields.
+
+![Gain from adding each index specification to the weather controls. Each marker is one of the 36 specifications, and the vertical line at zero is weather alone. Positive values mean a lower held-out mean squared error. Filled markers beat weather alone at the 5% level before correcting for 36 tests; none does after the correction, and every specification stays in the 90% confidence set.](figures/fig_gain.png){#fig-gain width=100%}
+
+## The tie is a lack of data, not equivalence
+
+Three results show that the tie reflects too little information rather than identical specifications. First, the specifications do produce different predictions, but the differences are small relative to the error. Across index specifications with weather controls, county predictions differ by about 1% (standard deviation), while a typical county prediction misses by about 15%. Second, scoring on national yield instead of county yield, where county noise averages out, raises the largest gain over weather alone to 6% for corn (11% in rainfed counties) and 4% for soybeans, yet still no specification beats the benchmark and the confidence set still keeps all 37 models. The national error of the weather benchmark is about 5.5%, and its largest misses are not droughts: the 1993 Midwest floods for corn and 2003 for soybeans (@fig-national-error).
+
+![National yield prediction error in each held-out year, state-trend design. Dots: weather controls only. Bars: range of the error across the 36 index specifications with weather controls. Shaded years are the droughts of 1988, 2002 and 2012, and the labelled year is the largest miss. The specifications differ from each other by much less than they all miss by.](figures/fig_national_error.png){#fig-national-error width=100%}
+
+Third, the simulation shows that the comparison cannot find a winner even when one exists (@fig-power; exact values in @tbl-power-app). With 43 years, the true model is picked 10% of the time for corn and 7% for soybeans, against 2.7% for a random pick among 37 models. Its median rank is 13 of 37, and the test against weather alone rejects about as often as it would by chance. Scoring on national yield does worse, because it has only 43 observations. Recovery improves with more data, but slowly: a coin-flip chance of picking the true model needs a record about 16 times as long, close to 700 years. The window is recovered more easily than the family. A few truths stand out even at 43 years; for corn, the 3-month SPI with zero-censored form is picked 45% of the time when it is the true model.
+
+![How often the comparison recovers the true model in simulated data, averaged over the 36 index specifications used as truth. Top: share of 100 runs in which the true model is ranked first. Bottom: median rank of the true model among the 37 candidates. Longer records are mimicked by shrinking the noise. Dotted lines show a random pick (2.7% of runs, rank 19).](figures/fig_power.png){#fig-power width=100%}
+
+## Damage estimates differ across equally good specifications
+
+Although the data cannot rank the specifications, they imply different losses in severe drought years (@fig-damage and @tbl-damage). Under one fixed-effect design, the national loss estimated by index specifications with weather controls spans about 2 to 6 percentage points of yield in a given year. Relative to weather alone, adding an index moves the estimate by up to 6 points for corn and 3 points for soybeans, and in between a third and two-thirds of specifications the move is larger than its sampling uncertainty.
+
+![National yield loss in severe drought years implied by each model, with the drought year left out of the fit. Vertical line: observed loss. Diamonds with bars: weather controls only, with the 95% interval from resampling states. Open markers: the 36 index specifications with weather controls, by seasonal form (rows) and index window (shape). Within each row, the upper line of markers uses county and year effects and the lower line uses state trends. Horizontal scales differ across panels.](figures/fig_damage.png){#fig-damage width=100%}
+
+| Crop | Year | Observed | Weather only, county and year effects | Index + weather | Weather only, state trends | Index + weather |
+|:--|--:|--:|:--|:--|:--|:--|
+| Corn | 1988 | −25.4 | −17.7 (−24.2, −14.1) | −23.5 to −17.1 | −19.5 (−26.8, −14.4) | −22.9 to −17.7 |
+| Corn | 2002 | −6.6 | −6.6 (−8.7, −5.2) | −6.8 to −4.4 | −7.3 (−9.8, −4.9) | −7.8 to −5.5 |
+| Corn | 2012 | −23.1 | −18.1 (−23.1, −15.1) | −21.3 to −17.6 | −19.7 (−25.4, −14.6) | −21.6 to −18.3 |
+| Soybeans | 1988 | −19.6 | −20.9 (−24.3, −18.1) | −23.9 to −18.7 | −19.2 (−21.7, −17.0) | −20.4 to −16.1 |
+| Soybeans | 2002 | −5.7 | −4.4 (−5.7, −3.4) | −5.3 to −3.1 | −3.8 (−4.5, −3.2) | −5.0 to −3.3 |
+| Soybeans | 2012 | −10.9 | −17.9 (−21.3, −15.1) | −20.1 to −16.9 | −17.5 (−19.5, −15.6) | −18.5 to −16.0 |
+
+: National yield loss in severe drought years, percent of normal yield. Each year is left out of the fit. Weather only: estimate with 95% interval from resampling states. Index + weather: lowest to highest estimate across the 36 index specifications. {#tbl-damage}
+
+For corn, weather alone understates the two worst droughts: it predicts a loss of 18 to 20% against an observed 25% in 1988, and 18 to 20% against 23% in 2012. Most index specifications move the estimate toward the observed loss (15 to 25 of 36, depending on year and design). The 3-month SPEI with Penman-Monteith evapotranspiration and zero-censored form comes closest, closing roughly half to three-quarters of the gap. In 2002, a milder and more regional drought, weather alone already matches the observed loss. For soybeans, the picture is different. In 1988 and 2002 weather alone is close, and in 2012 every model overshoots: all specifications predict losses of 16 to 20% against an observed 11%, and no specification's interval covers the observed value. The overshoot persists in rainfed counties, so it is not explained by irrigation; we return to it in the discussion.
+
+The spread across specifications is not small relative to sampling error. A single specification's 95% interval is 1.4 to 12 points wide. Measured as a share of the total uncertainty (sampling plus specification choice), index choice accounts for 8 to 43%, typically about a fifth. Standard errors report only the sampling part.
+
+## Seasonal form matters most, family least
+
+We split the spread of damage estimates across specifications and both fixed-effect designs into its sources (@fig-variance). The family (SPI against the two SPEI variants), which dominates the methodological debate, explains the least: at most 5% of the spread. The seasonal form explains 10 to 43% and the window 5 to 15%. The choice of fixed effects is as large as all index choices combined: 19 to 57% of the spread in the full sample and 60 to 77% in rainfed counties. Interactions, where a form works well only with a given window or family, are also large in 2002 and 2012.
+
+![Share of the spread in national damage estimates explained by each choice, percent (printed where the segment is wide enough). The spread is taken over the 36 index specifications with weather controls under both fixed-effect designs. Rainfed counties are those with at most 10% irrigated area east of 100°W, shown for 1988 and 2012.](figures/fig_variance.png){#fig-variance width=100%}
+
+## Robustness
+
+**Irrigation.** If the index measures water stress, it should matter less where crops are irrigated. Using paired irrigated and non-irrigated yields reported for the same counties (1981–2018), the index alone has a strong dry-year effect on non-irrigated corn (−0.20 log points per unit) and almost none on irrigated corn (−0.02); the gap is −0.15 against −0.01 for soybeans, and the difference is significant for all 36 specifications (@fig-irrigation). With weather controls the corn gap remains (−0.08 against −0.02) but the soybean gap weakens. In the 1988 drought, models fitted to the non-irrigated yields overstate the observed non-irrigated loss.
+
+![Effect of drier conditions on irrigated and non-irrigated yields reported for the same counties, 1981–2018. Each marker is one of the 36 index specifications. On the dashed 45-degree line the effect would be the same with and without irrigation; markers below it mean a larger loss without irrigation. Effects are per unit of each seasonal form, so each marker should be compared with the line, not with markers of another form.](figures/fig_irrigation.png){#fig-irrigation width=100%}
+
+**Rainfed counties.** Dropping counties with more than 10% irrigated area (or 5% or 20%), and all counties west of 100°W, raises the skill of weather alone (for corn under state trends, from 30% to 43%), but the gain from adding an index stays near 1.5–2% for corn and 1% for soybeans, and again no specification beats the benchmark after correction. Damage results are similar to the full sample (corn 2012: observed −26.4%, weather alone −20.8%, index specifications −23.4 to −19.8%).
+
+**Soil moisture.** Adding root-zone soil moisture from ERA5-Land [@munozsabater2021] (0–100 cm, growing-season mean, with its square) to the weather controls adds nothing to prediction or damage. Within counties, soil moisture is closely tied to rainfall and to the 3-month SPI, and once extreme degree days are included its own effect is insignificant.
+
+**Event shape.** At the same total severity, a short, sharp drought (two months at −1.0) lowers yields 2 to 5% more than a long, mild one (four months at −0.5) for soybeans, and 2 to 4% more for corn at the 6-month window. The effect comes from intensity, but it does not improve out-of-sample prediction.
+
+## Projected losses under warming
+
+**With weather controls, the climate model decides the size of the loss.** Averaged over the eight climate models and across the two fixed-effect designs, projected national corn yields fall by 16 to 17% under SSP2-4.5 by mid-century and by 55 to 58% under SSP5-8.5 by the end of the century; for soybeans, the losses are 11 to 13% and 48 to 50% (@tbl-future). The range across climate models is wide (@fig-future-gcm): for corn under SSP5-8.5 at the end of the century, it runs from 39% to 86%. Climate models account for 98 to 100% of the spread in projections (@fig-future-split), and the 36 index specifications move the average by only 1 to 4 points. Most of the loss comes through extreme heat, which the degree-day controls capture directly, so the index adds little on top.
+
+| Crop | Scenario | Period | Weather only | Across climate models | Across index specifications |
+|:--|:--|:--|--:|:--|:--|
+| Corn | SSP2-4.5 | 2041–2060 | −15.9 | −32.6 to −7.3 | −16.3 to −14.2 |
+| Corn | SSP2-4.5 | 2081–2100 | −26.7 | −53.0 to −12.4 | −27.2 to −24.3 |
+| Corn | SSP5-8.5 | 2041–2060 | −20.8 | −49.2 to −10.6 | −21.3 to −18.7 |
+| Corn | SSP5-8.5 | 2081–2100 | −54.9 | −85.5 to −38.9 | −55.4 to −51.9 |
+| Soybeans | SSP2-4.5 | 2041–2060 | −12.8 | −28.2 to −3.9 | −13.9 to −11.7 |
+| Soybeans | SSP2-4.5 | 2081–2100 | −22.2 | −49.5 to −6.8 | −23.5 to −20.6 |
+| Soybeans | SSP5-8.5 | 2041–2060 | −16.9 | −46.3 to −6.3 | −18.1 to −15.6 |
+| Soybeans | SSP5-8.5 | 2081–2100 | −50.4 | −84.6 to −33.8 | −52.0 to −48.3 |
+
+: Projected change in national yield, percent, county and year effects, historical index fit. Weather only: average over the eight climate models. Across climate models: range of the climate-model averages over the 36 index specifications with weather controls. Across index specifications: range of the specification averages over climate models. Results under state trends are similar. {#tbl-future}
+
+![Projected change in national yield by climate model, county and year effects, historical index fit. Dots with thin bars: weather controls only, with the 95% interval from resampling states. Thick bars: range across the 36 index specifications with weather controls. Climate models are ordered by the size of the corn loss under SSP5-8.5 at the end of the century. Which climate model is used moves the projection by tens of points; which index is added moves it by a few.](figures/fig_future_gcm.png){#fig-future-gcm width=100%}
+
+**Without weather controls, the family decides the sign.** Used alone, the index projects changes from a 13% loss to a 2% gain (@fig-future-alone), and index choice accounts for half to three-quarters of the spread, more than the climate models (@fig-future-split). The family explains 65 to 84% of that index part. The two SPEI variants project losses, larger with Thornthwaite evapotranspiration (for corn, −2 to −6% depending on scenario and period) than with Penman-Monteith (−2 to −4%), while the SPI projects small gains (+0.4 to +0.8% for corn, +0.6 to +1.2% for soybeans). The reason is that warming raises evaporative demand, which only the SPEI counts, while projected growing-season rainfall changes little; Thornthwaite's temperature-only formula responds more strongly to warming than Penman-Monteith. This reverses the historical result: the family, which explained the least of the damage spread in past droughts, explains the most in projections.
+
+![Projected change in national yield when the index is used without weather controls, county and year effects. Each marker is one of the 36 index specifications, averaged over the eight climate models. Top: historical index fit. Bottom: each index refitted to the future climate. With the historical fit the family sets the sign, and with the refitted index every projection is close to zero.](figures/fig_future_alone.png){#fig-future-alone width=100%}
+
+![Share of the spread in projected yield change explained by each source, percent (printed where the segment is wide enough), county and year effects, historical index fit. The spread is taken over the 36 index specifications and the eight climate models. With weather controls the climate model explains nearly everything; with the index alone the family explains the largest part.](figures/fig_future_split.png){#fig-future-split width=100%}
+
+**The drought signal depends on the historical fit.** When each index is instead refitted to the future climate, so that drought is measured against the new normal, the index-alone projections fall close to zero for every specification and climate model (@fig-future-alone). With weather controls, refitting changes little: the index specifications spread over 3 to 7 points around the weather-only projection instead of 1 to 4, because heat carries the loss. A projection of more drought under warming therefore reflects a choice of reference climate, not only the climate itself, and should be reported with it.
+
+**The heat response is extrapolated.** In corn counties, growing-season extreme degree days average 39 in the observed record and 66 to 149 under SSP2-4.5 by mid-century, rising to 174 to 509 under SSP5-8.5 by the end of the century. Under SSP2-4.5 by mid-century, 14 to 87% of future county-years exceed the county's own observed maximum, but almost none exceed the highest value seen anywhere in the sample. Under SSP5-8.5 by the end of the century, up to 55% of corn and 86% of soybean county-years exceed even that, depending on the climate model, so the largest projected losses rest on a linear heat response extended well beyond the data. The relative comparison across index specifications is less affected, because all specifications share the same heat term.
+
+# Discussion
+
+## A tie is not a licence to choose freely
+
+The standard way to pick a drought index is to compare candidates by fit and keep the best. Our results show why this fails for crop yields. With 43 years of data, the comparison cannot find the true specification even when one exists, so a "best" index chosen by fit is close to a random draw from a set of equally good candidates. Yet those candidates imply national losses that differ by 2 to 6 points of yield in a severe drought, an amount comparable to the sampling uncertainty that standard errors do report. A tie in fit therefore does not mean the choice is harmless. It means the data cannot make the choice, and the researcher's convention makes it instead.
+
+The practical implication is to report the spread rather than a single estimate. A study that estimates drought losses can rerun its main result over a small grid of reasonable indices, at minimum across seasonal forms and windows, and report the range alongside the standard error. This costs little, because the indices come from the same weather data, and it makes visible a source of uncertainty that is otherwise hidden.
+
+## Why the index adds little beyond weather
+
+With degree days and rainfall in the model, the drought index explains little extra variation in yields. The reason is that much of what an index measures is already in its inputs. Within counties, the index is closely tied to growing-season rainfall and moves against heat, so rainfall and degree days together explain 62 to 82% of its variation. What remains is what the index adds by construction: rainfall measured against local normals, memory of earlier months, and, for the SPEI, atmospheric demand. Our results suggest these additions matter in some severe years (they move corn losses in 1988 and 2012 toward the observed values) but are small relative to the year-to-year noise in county yields.
+
+This has a direct consequence for studies that use an index alone. Because dry seasons are also hot, an index without weather controls picks up heat damage and attributes it to drought. Such estimates measure the combined effect of hot, dry seasons, not the effect of water shortage. The distinction matters for policy: irrigation and water storage address water shortage, but not heat stress.
+
+## The debate over index families is aimed at the wrong choice, until the climate changes
+
+Much of the methodological literature compares index families, chiefly SPI against SPEI. In our historical results this is the choice that matters least: across the three major droughts, the family explains at most 5% of the spread in estimated losses. The seasonal form (how monthly values become one seasonal number) and the choice of fixed effects matter far more.
+
+The projections reverse this ordering. Under warming, rainfall changes little but evaporative demand rises, and only the SPEI counts demand. Used alone, the SPI therefore projects small yield gains while both SPEI variants project losses, so the family decides the sign of the projected change. The SPEI with Thornthwaite evapotranspiration, which depends only on temperature, responds most strongly. The family debate is thus not misplaced, but it is about the future, not the past: past data cannot settle it, because historical droughts did not separate rainfall shortage from evaporative demand clearly enough.
+
+A related choice is the reference climate. Keeping the historical fit treats a warmer, drier future as more frequent drought; refitting each index to the future climate treats it as the new normal and removes the drought signal entirely. Neither is wrong, but they answer different questions, and a projection of drought losses should state which one it uses.
+
+## What the weather controls hide
+
+With degree days and rainfall in the model, the projected losses are large, and their size is set almost entirely by the climate model: the index specification moves the answer by a few points, while climate models differ by tens of points. Two cautions apply. First, most of the projected loss comes from extreme heat, and under high emissions late in the century many future seasons are hotter than any season observed in the sample, so the estimated heat response is extended beyond the data. Second, the projections hold farming practice fixed; adaptation through planting dates, varieties or irrigation would reduce the losses. Both cautions affect the level of projected losses more than the comparison across index specifications, because every specification shares the same heat term.
+
+## Open puzzles
+
+Two results are not yet explained. First, every model overstates the 2012 soybean loss, predicting 16 to 20% against an observed 11%, and the gap remains in counties with little irrigation, so irrigation does not explain it. One candidate is timing: soybeans set yield later in the season than corn, and rain late in the 2012 season may have allowed a partial recovery that seasonal averages cannot capture. Second, in the paired irrigated and non-irrigated data, models overstate non-irrigated losses in 1988. Both point to the same limitation: a single seasonal number cannot capture when in the season a drought strikes.
+
+## Limits to generality
+
+Our setting is favourable to weather controls. The United States has dense daily temperature records, so degree days can be measured well, and long, consistent county yield records. In many low- and middle-income countries, the setting where drought indices are most often used, daily temperature data are sparse and the index is often the only weather measure available. There, the index is effectively used alone, which is exactly the case where our results show that the choice matters most: it absorbs heat damage, and in projections its family decides the sign. The case for reporting results across a range of index specifications is therefore stronger outside the United States, not weaker.
+
+# Conclusion
+
+Drought indices are built from many small choices: the family, the number of months accumulated, and how monthly values become one seasonal number. Economists usually make these choices by convention. Using four decades of county corn and soybean yields in the United States, we show that the choices cannot be settled by the data but still change the answer. No index specification predicts yields better than heat and rainfall alone, and a simulation shows that this tie reflects too few years of data rather than true equivalence. Yet specifications that cannot be told apart imply national losses in severe drought years that differ by 2 to 6 points of yield. Index choice accounts for about a fifth of the total uncertainty in the estimate, a part that standard errors do not report.
+
+Which choice matters depends on the question. For past droughts, the seasonal form and the fixed-effect design matter most, and the SPI-versus-SPEI choice that dominates the literature matters least. For projections under warming, the order reverses: with an index alone, the family decides whether drought losses rise or fall, and the answer also depends on whether drought is measured against the historical or the future climate. With heat and rainfall controls, projected losses are large and their size is set mainly by the climate model.
+
+Two recommendations follow. First, studies that estimate drought damage should report results across a small set of reasonable index specifications, not one, since the data cannot pick among them. Second, studies that project drought losses should state the index family and the reference climate they use, because these choices can change the sign of the result. Both cost little, as the indices come from the same weather data, and both make an assumed choice visible. The point matters most where weather data are thin and the index is the only drought measure available, which is where drought indices are most often used.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+# Appendix: Power simulation {.unnumbered}
+
+: Recovery of the true model in the power simulation, averaged over the 36 index specifications used as truth (100 runs each, 37 candidate models). Years is the length of the simulated record (43 is the observed panel; longer records repeat it 2 to 16 times). Picked: share of runs in which the true model is ranked first (2.7% for a random pick). Rank: median rank of the true model among the 37 candidates. The last three columns give the share of runs in which the top-ranked model has the same family, window or seasonal form as the true model. County scoring uses county yields; national scoring uses the national yield. {#tbl-power-app}
+
+| Crop | Scoring | Years | Picked (%) | Median rank | Same family (%) | Same window (%) | Same form (%) |
+|:-----|:--------|------:|-----------:|------------:|----------------:|----------------:|--------------:|
+| Corn | County | 43 | 10.0 | 13.0 | 39 | 43 | 29 |
+| Corn | County | 86 | 15.7 | 10.0 | 44 | 52 | 35 |
+| Corn | County | 172 | 24.9 | 7.3 | 50 | 63 | 45 |
+| Corn | County | 344 | 36.1 | 3.8 | 59 | 75 | 54 |
+| Corn | County | 688 | 47.4 | 2.0 | 68 | 85 | 63 |
+| Corn | National | 43 | 4.6 | 18.3 | 36 | 39 | 24 |
+| Corn | National | 86 | 6.8 | 15.8 | 39 | 46 | 27 |
+| Corn | National | 172 | 9.5 | 13.3 | 43 | 53 | 30 |
+| Corn | National | 344 | 14.9 | 8.3 | 48 | 61 | 35 |
+| Corn | National | 688 | 23.2 | 5.5 | 54 | 70 | 42 |
+| Soybeans | County | 43 | 7.0 | 13.5 | 35 | 38 | 29 |
+| Soybeans | County | 86 | 12.4 | 9.0 | 41 | 46 | 34 |
+| Soybeans | County | 172 | 22.0 | 5.8 | 48 | 56 | 44 |
+| Soybeans | County | 344 | 35.9 | 3.0 | 57 | 67 | 55 |
+| Soybeans | County | 688 | 49.8 | 1.0 | 66 | 76 | 66 |
+| Soybeans | National | 43 | 3.9 | 18.5 | 34 | 35 | 25 |
+| Soybeans | National | 86 | 5.8 | 15.0 | 36 | 39 | 28 |
+| Soybeans | National | 172 | 8.6 | 13.0 | 40 | 45 | 33 |
+| Soybeans | National | 344 | 13.6 | 9.8 | 44 | 53 | 39 |
+| Soybeans | National | 688 | 20.4 | 5.8 | 49 | 62 | 45 |
